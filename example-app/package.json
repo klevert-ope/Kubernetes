@@ -1,0 +1,20 @@
+{
+  "name": "example-web-app",
+  "version": "1.0.0",
+  "description": "Example Node.js web application for Kubernetes deployment",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "test": "echo \"No tests specified\" && exit 0"
+  },
+  "keywords": [
+    "kubernetes",
+    "nodejs",
+    "example"
+  ],
+  "author": "",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

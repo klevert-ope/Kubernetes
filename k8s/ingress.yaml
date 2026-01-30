@@ -1,0 +1,86 @@
+# Note: k3s comes with Traefik ingress controller pre-installed
+# For other ingress controllers, you may need to install them separately
+
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: web-app-ingress
+  namespace: production
+  annotations:
+    # Traefik-specific annotations (k3s default)
+    traefik.ingress.kubernetes.io/router.entrypoints: web
+    traefik.ingress.kubernetes.io/router.middlewares: default-headers@kubernetescrd
+    
+    # SSL/TLS redirect
+    traefik.ingress.kubernetes.io/router.middlewares: default-headers@kubernetescrd,default-redirectscheme@kubernetescrd
+    
+    # Alternative: For NGINX Ingress Controller
+    # nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    # nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    # nginx.ingress.kubernetes.io/proxy-body-size: "10m"
+spec:
+  ingressClassName: traefik  # Change to 'nginx' if using NGINX ingress
+  rules:
+  - host: yourdomain.com  # Replace with your domain
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: web-app-service
+            port:
+              number: 80
+  - host: www.yourdomain.com  # Optional: www subdomain
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: web-app-service
+            port:
+              number: 80
+
+---
+# TLS/HTTPS Configuration
+# To enable HTTPS:
+# 1. Create a TLS secret with your certificate:
+#    kubectl create secret tls web-app-tls --cert=path/to/cert.crt --key=path/to/cert.key -n production
+# 2. Uncomment the tls section below and reference the secret
+
+# apiVersion: networking.k8s.io/v1
+# kind: Ingress
+# metadata:
+#   name: web-app-ingress-tls
+#   namespace: production
+#   annotations:
+#     traefik.ingress.kubernetes.io/router.entrypoints: websecure
+# spec:
+#   ingressClassName: traefik
+#   tls:
+#   - hosts:
+#     - yourdomain.com
+#     - www.yourdomain.com
+#     secretName: web-app-tls
+#   rules:
+#   - host: yourdomain.com
+#     http:
+#       paths:
+#       - path: /
+#         pathType: Prefix
+#         backend:
+#           service:
+#             name: web-app-service
+#             port:
+#               number: 80
+#   - host: www.yourdomain.com
+#     http:
+#       paths:
+#       - path: /
+#         pathType: Prefix
+#         backend:
+#           service:
+#             name: web-app-service
+#             port:
+#               number: 80

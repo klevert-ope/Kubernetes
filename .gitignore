@@ -1,0 +1,53 @@
+# Secrets and sensitive files
+*.key
+*.pem
+*.crt
+*.p12
+secrets/
+*.secret
+.env
+.env.local
+
+# Kubernetes
+kubeconfig
+kubeconfig.yaml
+*.kubeconfig
+
+# SSH keys
+*.pub
+id_rsa
+id_ed25519
+*.pem
+
+# OS files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Backup files
+*.bak
+*.backup
+*~
+
+# Node modules (if any)
+node_modules/
+
+# Build artifacts
+dist/
+build/

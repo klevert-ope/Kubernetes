@@ -1,0 +1,60 @@
+# Local Path Provisioner (k3s default storage)
+# k3s comes with local-path-provisioner which creates PVs automatically
+# You typically only need PersistentVolumeClaim
+
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: app-storage
+  namespace: production
+spec:
+  accessModes:
+    - ReadWriteOnce  # Single node access
+    # - ReadWriteMany  # Multi-node access (requires NFS or similar)
+  storageClassName: local-path  # k3s default storage class
+  resources:
+    requests:
+      storage: 10Gi  # Request 10GB of storage
+
+---
+# Example: If you need shared storage across nodes (NFS)
+# apiVersion: v1
+# kind: PersistentVolume
+# metadata:
+#   name: nfs-pv
+# spec:
+#   capacity:
+#     storage: 100Gi
+#   accessModes:
+#     - ReadWriteMany
+#   persistentVolumeReclaimPolicy: Retain
+#   storageClassName: nfs
+#   nfs:
+#     path: /mnt/nfs/share
+#     server: your-nfs-server-ip
+# ---
+# apiVersion: v1
+# kind: PersistentVolumeClaim
+# metadata:
+#   name: nfs-pvc
+#   namespace: production
+# spec:
+#   accessModes:
+#     - ReadWriteMany
+#   storageClassName: nfs
+#   resources:
+#     requests:
+#       storage: 50Gi
+
+---
+# Example: Using the PVC in a Deployment
+# Add this to your deployment.yaml under spec.template.spec:
+# volumes:
+# - name: app-data
+#   persistentVolumeClaim:
+#     claimName: app-storage
+# 
+# And in containers section:
+# volumeMounts:
+# - name: app-data
+#   mountPath: /app/data

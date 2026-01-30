@@ -1,0 +1,62 @@
+# ClusterIP Service - Internal service discovery
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-app-service
+  namespace: production
+  labels:
+    app: web-app
+spec:
+  type: ClusterIP  # Internal service, accessible only within cluster
+  ports:
+  - port: 80
+    targetPort: 3000
+    protocol: TCP
+    name: http
+  selector:
+    app: web-app
+  sessionAffinity: ClientIP  # Sticky sessions
+  sessionAffinityConfig:
+    clientIP:
+      timeoutSeconds: 10800
+
+---
+# NodePort Service - External access (alternative to Ingress)
+# Uncomment if you want direct NodePort access instead of Ingress
+# apiVersion: v1
+# kind: Service
+# metadata:
+#   name: web-app-nodeport
+#   namespace: production
+#   labels:
+#     app: web-app
+# spec:
+#   type: NodePort
+#   ports:
+#   - port: 80
+#     targetPort: 3000
+#     nodePort: 30080  # External port (30000-32767)
+#     protocol: TCP
+#     name: http
+#   selector:
+#     app: web-app
+
+---
+# LoadBalancer Service - For cloud providers with LoadBalancer support
+# Uncomment if using cloud provider (AWS, GCP, Azure, etc.)
+# apiVersion: v1
+# kind: Service
+# metadata:
+#   name: web-app-loadbalancer
+#   namespace: production
+#   labels:
+#     app: web-app
+# spec:
+#   type: LoadBalancer
+#   ports:
+#   - port: 80
+#     targetPort: 3000
+#     protocol: TCP
+#     name: http
+#   selector:
+#     app: web-app
